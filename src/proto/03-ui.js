@@ -1,6 +1,6 @@
 /* Слой прототипа: переключатель ролей, сценарии из документа «Сценарии и состояния», вход без SMS. */
 (()=>{
-const ROLE=window.__protoRole;
+const ROLE=window.__protoRole;const K=window.__protoKeys;
 const ROLE_NAMES={resident:'Житель-собственник',tenant:'Арендатор',neighbor:'Сосед по инциденту',newbie:'Новый житель (вход)',staff:'Сотрудник',osi:'Председатель и диспетчер',acc:'Бухгалтер'};
 const SC=[
  ['Вход без SMS','Выбор способа входа','newbie','app','auth',{}],['Вход без SMS','Telegram: поделиться номером','newbie','app','auth',{step:'tg'}],['Вход без SMS','WhatsApp: отправить код','newbie','app','auth',{step:'wa'}],
@@ -31,20 +31,21 @@ const SC=[
  ['Бухгалтер','Сверка: неопознанные','acc','osi','krecon',{}],['Бухгалтер','Сверка: квитанции','acc','osi','krecon',{},{rtab:'rc'}],['Бухгалтер','Сверка: споры','acc','osi','krecon',{},{rtab:'ds'}],
  ['Бухгалтер','Сверка: частичные','acc','osi','krecon',{},{rtab:'partial'}],['Бухгалтер','Импорт начислений','acc','osi','kcharges',{}],['Бухгалтер','Должники','acc','osi','kdebt',{}],['Бухгалтер','Расходы: основание и публикация','acc','osi','kexp',{}],
  ['Руководитель','Метрики пилота','osi','osi','kdash',{}],['Руководитель','Предложения и решения','osi','osi','kprops',{}],['Руководитель','Карточка исполнения','osi','osi','kprops',{},{exid:'e1'}]];
-const T='sosedi-proto-target',AUTH='sosedi-proto-authed';
+const T='sosedi-proto-target'+K.SFX,AUTH='sosedi-proto-authed'+K.SFX;
+const RN=Object.fromEntries(Object.entries(ROLE_NAMES).filter(([k])=>K.roles.includes(k)));const SCA=SC.filter(s=>K.roles.includes(s[2]));
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
-window.__protoGo=i=>{const s=SC[i];ls.set('sosedi-proto-role',s[2]);ls.set(T,JSON.stringify({mode:s[3],route:s[4],p:s[5],f:s[6]||{}}));if(s[2]==='newbie')ls.del(AUTH);location.hash=s[3]==='osi'?'#osi':'#app';location.reload()};
-window.__protoRole2=r=>{ls.set('sosedi-proto-role',r);ls.set(T,JSON.stringify({mode:['osi','acc'].includes(r)?'osi':'app',route:['osi','acc'].includes(r)?(r==='acc'?'krecon':'kqueue'):'home',p:{},f:{}}));location.hash=['osi','acc'].includes(r)?'#osi':'#app';location.reload()};
-window.__protoReset=()=>{if(!confirm('Вернуть демо-данные к исходным?'))return;['sosedi-proto-db-v1',AUTH,T,'sosedi-req-draft'].forEach(ls.del);location.reload()};
+window.__protoGo=i=>{const s=SCA[i];ls.set(K.RKEY,s[2]);ls.set(T,JSON.stringify({mode:s[3],route:s[4],p:s[5],f:s[6]||{}}));if(s[2]==='newbie')ls.del(AUTH);location.hash=s[3]==='osi'?'#osi':'#app';location.reload()};
+window.__protoRole2=r=>{ls.set(K.RKEY,r);ls.set(T,JSON.stringify({mode:['osi','acc'].includes(r)?'osi':'app',route:['osi','acc'].includes(r)?(r==='acc'?'krecon':'kqueue'):'home',p:{},f:{}}));location.hash=['osi','acc'].includes(r)?'#osi':'#app';location.reload()};
+window.__protoReset=()=>{if(!confirm('Вернуть демо-данные к исходным?'))return;[K.KEY,AUTH,T,'sosedi-req-draft'].forEach(ls.del);location.reload()};
 /* панель */
-function bar(){const b=document.createElement('div');b.id='protobar';const groups=[...new Set(SC.map(s=>s[0]))];
+function bar(){const b=document.createElement('div');b.id='protobar';const groups=[...new Set(SCA.map(s=>s[0]))];
   b.innerHTML=`<style>#protobar{position:fixed;z-index:99;right:12px;bottom:12px;font:13px Inter,system-ui,sans-serif;color:#2B3036}#protobar .pb{background:#fff;border:1px solid #E1E5E8;border-radius:14px;box-shadow:0 8px 30px -12px rgba(43,48,54,.35);padding:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;max-width:calc(100vw - 24px)}
   #protobar select,#protobar button{font:inherit;border:1.5px solid #E1E5E8;border-radius:10px;padding:8px 10px;background:#fff;color:#2B3036;min-height:40px}#protobar button.p{background:#1F8770;border-color:#1F8770;color:#fff;font-weight:600}
   #protobar .sc{position:absolute;bottom:64px;right:0;width:min(420px,calc(100vw - 24px));max-height:70vh;overflow:auto;background:#fff;border:1px solid #E1E5E8;border-radius:14px;box-shadow:0 8px 30px -12px rgba(43,48,54,.35);padding:12px}
   #protobar .sc h4{margin:12px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#66707A}#protobar .sc button{display:block;width:100%;text-align:left;border:0;border-radius:8px;padding:8px;min-height:36px}#protobar .sc button:hover{background:#E3F4EF}
   #protobar .tag{font-weight:700;color:#1F8770}@media (prefers-color-scheme: dark){#protobar .pb,#protobar .sc,#protobar select,#protobar button{background:#1C2024;color:#E8EBED;border-color:#33393F}#protobar .sc button:hover{background:#21352F}}</style>
-  <div class="sc" hidden>${groups.map(g=>`<h4>${g}</h4>`+SC.map((s,i)=>s[0]===g?`<button data-i="${i}">${s[1]} <span style="color:#66707A">· ${ROLE_NAMES[s[2]]}</span></button>`:'').join('')).join('')}</div>
-  <div class="pb"><span class="tag">Прототип</span><label style="display:flex;gap:6px;align-items:center">Роль <select aria-label="Роль">${Object.entries(ROLE_NAMES).map(([k,v])=>`<option value="${k}" ${k===ROLE?'selected':''}>${v}</option>`).join('')}</select></label>
+  <div class="sc" hidden>${groups.map(g=>`<h4>${g}</h4>`+SCA.map((s,i)=>s[0]===g?`<button data-i="${i}">${s[1]} <span style="color:#66707A">· ${RN[s[2]]}</span></button>`:'').join('')).join('')}</div>
+  <div class="pb"><span class="tag">${K.AUD==='resident'?'Прототип для жителей':K.AUD==='ksk'?'Прототип для КСК':'Прототип'}</span><label style="display:flex;gap:6px;align-items:center">Роль <select aria-label="Роль">${Object.entries(RN).map(([k,v])=>`<option value="${k}" ${k===ROLE?'selected':''}>${v}</option>`).join('')}</select></label>
   <button class="p" data-sc="1">Сценарии</button><button data-reset="1">Сбросить демо</button></div>`;
   document.body.appendChild(b);
   b.querySelector('select').onchange=e=>window.__protoRole2(e.target.value);

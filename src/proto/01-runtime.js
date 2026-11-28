@@ -1,9 +1,14 @@
 /* Демо-рантайм прототипа: та же база, что на claude.ai, но в браузере.
    Данные хранятся в localStorage этого браузера; кнопка «Сбросить демо» возвращает исходные. */
 (()=>{
-const KEY='sosedi-proto-db-v1',RKEY='sosedi-proto-role';
+const AUD=window.__protoAud||'all';const SFX=AUD==='all'?'':'-'+AUD;
+const KEY='sosedi-proto-db-v1'+SFX,RKEY='sosedi-proto-role'+SFX;
+const ROLESETS={resident:['resident','tenant','neighbor','newbie'],ksk:['osi','acc','staff'],all:['resident','tenant','neighbor','staff','osi','acc','newbie','admin']};
+window.__protoKeys={KEY,RKEY,SFX,AUD,roles:ROLESETS[AUD]||ROLESETS.all};
 const ROLES={resident:'u_res',tenant:'u_ten',neighbor:'u_nb',staff:'u_staff',osi:'u_osi',acc:'u_acc',newbie:'u_new',admin:'u_admin'};
-const role=(()=>{try{return localStorage.getItem(RKEY)||'resident'}catch(e){return'resident'}})();
+const allowed=ROLESETS[AUD]||ROLESETS.all;
+const role=(()=>{let r;try{r=localStorage.getItem(RKEY)}catch(e){}return allowed.includes(r)?r:allowed[0]})();
+if(['osi','acc'].includes(role)&&!/^#(osi|admin)/.test(location.hash)&&AUD==='ksk'){try{history.replaceState(null,'','#osi')}catch(e){}}
 window.__protoRole=role;window.__protoRoles=ROLES;
 let store=new Map();
 try{const raw=localStorage.getItem(KEY);if(raw)store=new Map(JSON.parse(raw))}catch(e){}

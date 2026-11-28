@@ -17,6 +17,10 @@ if (!js.includes(BLOB)) throw new Error('blob() не найден — обнов
 const protoJs = js.split('window.claude').join('window.__protoClaude')
   .replace(BLOB, "const blob=id=>id?(window.__protoBlob(id)||''):'';");
 const proto = list('./src/proto/').map(f => read('./src/proto/' + f));
-const protoCode = [proto[0], proto[1], protoJs, proto[2], 'window.__protoBoot();'].join('\n');
-writeFileSync(new URL('./dist/prototype-app.html', import.meta.url), page(protoCode).replace(/<title>[^<]*<\/title>/, '<title>Соседи для КСК — прототип</title>'));
-console.log('dist/index.html', (app.length / 1024).toFixed(0) + ' KB', '· dist/prototype-app.html', (page(protoCode).length / 1024).toFixed(0) + ' KB');
+const protoPage = (aud, title) => page([`window.__protoAud=${JSON.stringify(aud)};`, proto[0], proto[1], protoJs, proto[2], 'window.__protoBoot();'].join('\n'))
+  .replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`);
+const out = { 'prototype-app.html': protoPage('all', 'Соседи — прототип, все роли'),
+  'prototype-resident.html': protoPage('resident', 'Соседи — прототип для жителей'),
+  'prototype-ksk.html': protoPage('ksk', 'Соседи для КСК — прототип кабинета') };
+for (const [f, html] of Object.entries(out)) writeFileSync(new URL('./dist/' + f, import.meta.url), html);
+console.log('dist/index.html', (app.length / 1024).toFixed(0) + ' KB;', Object.keys(out).join(', '));

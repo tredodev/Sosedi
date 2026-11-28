@@ -50,7 +50,10 @@ pages:
     - mkdir -p public/app
     - cp -r dist/prototype/. public/
     - cp dist/index.html public/app/index.html
-    - mkdir -p public/ksk && cp dist/prototype-app.html public/ksk/index.html
+    - mkdir -p public/ksk public/resident public/all
+    - cp dist/prototype-ksk.html public/ksk/index.html
+    - cp dist/prototype-resident.html public/resident/index.html
+    - cp dist/prototype-app.html public/all/index.html
   artifacts:
     paths: [public]
   rules:

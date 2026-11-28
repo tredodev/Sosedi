@@ -35,7 +35,10 @@ jobs:
           mkdir -p public/app
           cp -r dist/prototype/. public/
           cp dist/index.html public/app/index.html
-          mkdir -p public/ksk && cp dist/prototype-app.html public/ksk/index.html
+          mkdir -p public/ksk public/resident public/all
+          cp dist/prototype-ksk.html public/ksk/index.html
+          cp dist/prototype-resident.html public/resident/index.html
+          cp dist/prototype-app.html public/all/index.html
       - name: Архив сборки
         run: cd dist && zip -qr ../sosedi-build.zip .
       - uses: actions/upload-artifact@v4
