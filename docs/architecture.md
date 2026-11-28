@@ -43,7 +43,7 @@
 
 | Коллекция | Основные поля |
 | --- | --- |
-| `members/{uid}` | `name`, `house`, `entrance`, `floor`, `apt`, `carHelper{on, cables, rope, compressor, shovel}`, `supplier`, `area`, `verified`, `via` (`code`, `invite`, `osi`, `admin`), `role` (`resident`, `osi`, `guard`, `supplier`), `plates[]` (нормализованные), `platesShow[]`, `notifyCar`, `helper{on, age, consent}`, `banned` |
+| `members/{uid}` | `name`, `house`, `entrance`, `floor`, `apt`, `carHelper{on, cables, rope, compressor, shovel}`, `supplier`, `area`, `verified`, `via` (`code`, `invite`, `osi`, `admin`), `role` (`resident`, `osi`, `staff`, `disp`, `acc`, `guard`, `supplier`), `owner` (доступ к лицевому счёту), `voter` (право голоса), `plates[]` (нормализованные), `platesShow[]`, `notifyCar`, `helper{on, age, consent}`, `banned` |
 | `posts` | `kind` (`giveaway`, `sell`, `wanted`, `rent`, `question`, `lost`, `poll`, `car`), `title`, `text`, `photos[]`, `price`, `oldPrice`, `pickup[]`, `scope` (`all`, `entrance`), `entrance`, `author`, `status` (`active`, `given`, `hidden`, `deleted`), `bumpUntil`, `bumpFree`, `poll{options[], endsAt}`, `reports[]`, `forwarded` |
 | `comments` | `post`, `by`, `text` |
 | `msgs` | `chat` (`all`, `e<подъезд>`, `dm_<uid>_<uid>`), `from`, `text` |
@@ -64,6 +64,13 @@
 | `spots` | места во дворе: `kind` (`leaving` живёт 15 минут, `temp` до `until`), `place`, `plate` |
 | `gatereq` | вопрос охраны жителю «пропустить?»: `apt`, `svc`, `to[]`, `status` (`pending`, `yes`, `no`, `nobody`) |
 | `suppliers`, `coop` | поставщик (каталог, день доставки, дедлайн, окно) и заказы жителей, id заказа = `<поставщик>_<дата доставки>_<uid>` |
+| `reqs` | обращения жителей и звонков: `num`, `by`, `source` (`app`, `call`), `place`, `cat`, `house`, `entrance`, `apt`, `status` (`new`, `accepted`, `work`, `access`, `materials`, `done`, `reopened`, `confirmed`, `rejected`, `cancelled`; `autoclosed` через 3 дня после `done`), `incident`, `resp` (`common`, `apt`), `reactBy`, `dueOrig`, `dueBy`, `reschedules[]`, `events[]`, `rating` |
+| `incidents` | общие проблемы дома: `title`, `place`, `zones`, `emergency`, `nextUpdate`, `updates[]`, `status` (`open`, `resolved`) |
+| `wos` | наряды: `kind` (`req`, `inc`, `plan`, `paid`), `ref`, `assignee`, `dueBy`, `checklist[]`, `photos[]`, `status`, `repeat` для плановых |
+| `upsell` | платная работа после диагностики: `req`, `title`, `price`, `slots[]`, `status`, `extras[]` (допработы с отдельным согласием) |
+| `charges`, `bank`, `receipts`, `disputes`, `dunning` | начисления по квартире и периоду (id `<ГГГГ-ММ>_<дом-кв>`, `corrections[]`), операции выписки (id — отпечаток строки, поэтому повторный импорт не удваивает), квитанции жителей, споры, напоминания |
+| `expenses` | расходы дома: `period`, `plan`, `fact`, `basis{type, ref, file, label}`, `published`; без основания выше порога не публикуются |
+| `props`, `execs` | предложения жителей с поддержкой и карточки исполнения решений: `budget`, `spent`, `dueOrig`, `dueBy`, `stages[]`, `protocol`, `act` |
 | `biz`, `parking`, `leads`, `offers`, `shop`, `passes`, `invites` | бизнес соседей, аренда мест, лиды на ремонт и предложения подрядчиков, лавка, гостевые пропуска, приглашения |
 
 ## Подтверждение адреса

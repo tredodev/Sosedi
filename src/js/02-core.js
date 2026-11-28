@@ -43,9 +43,9 @@ const C={db:null,user:null,assets:null,dl:null,sample:null,uid:null,admin:false,
 const D={zks:[],waitlist:[],settings:{},me:null,profile:null,loaded:{},err:null,toasts:[],
   members:[],posts:[],comments:[],outages:[],masters:[],reviews:[],jobs:[],alerts:[],osireq:[],news:[],ballots:[],bookings:[],
   groupbuys:[],tasks:[],biz:[],parking:[],crowd:[],leads:[],offers:[],orders:[],fees:[],invites:[],shop:[],passes:[],events:[],msgs:[],
-  votes:[],ovotes:[],acks:[],floods:[],claims:[],carhelp:[],spots:[],gatereq:[],suppliers:[],coop:[]};
+  votes:[],ovotes:[],acks:[],floods:[],claims:[],carhelp:[],spots:[],gatereq:[],suppliers:[],coop:[],reqs:[],incidents:[],wos:[],upsell:[],charges:[],bank:[],receipts:[],disputes:[],dunning:[],expenses:[],props:[],execs:[]};
 const BLOBS={}; // фото, выбранные в этой сессии: для заполнения объявления по фото
-const ZK_COLS=['members','posts','comments','outages','masters','reviews','jobs','alerts','osireq','news','ballots','bookings','groupbuys','tasks','biz','parking','crowd','leads','offers','orders','fees','invites','shop','passes','events','floods','claims','carhelp','spots','gatereq','suppliers','coop'];
+const ZK_COLS=['members','posts','comments','outages','masters','reviews','jobs','alerts','osireq','news','ballots','bookings','groupbuys','tasks','biz','parking','crowd','leads','offers','orders','fees','invites','shop','passes','events','floods','claims','carhelp','spots','gatereq','suppliers','coop','reqs','incidents','wos','upsell','charges','bank','receipts','disputes','dunning','expenses','props','execs'];
 const SUBS={};
 let ZID=null;
 const Z=()=>ZID;
@@ -80,7 +80,7 @@ const addrOf=m=>m?`${multiHouse()&&m.house?'дом '+m.house+', ':''}${m.entranc
 const whoOf=id=>{const m=mem(id);return m?`${m.name||'Сосед'}, ${addrOf(m)}`:'Сосед'};
 const entKey=(house,ent)=>(zk()?.houses||[]).length?`${house}-${ent}`:String(ent);
 const fullAddr=m=>m?`${zk()?.name||''}${m.house?', дом '+m.house:''}, ${m.entrance} подъезд, кв. ${m.apt||''}`:'';
-const isOsi=()=>C.admin||(me()?.role==='osi');
+const isOsi=()=>C.admin||['osi','disp','acc'].includes(me()?.role);
 const myVotes=()=>D.votes.find(v=>v.id===C.uid)||{};
 const myAcks=()=>D.acks.find(v=>v.id===C.uid)||{};
 const ackCount=key=>D.acks.filter(a=>a[key]!=null&&a[key]!==false).length;

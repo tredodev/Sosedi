@@ -84,8 +84,7 @@ S['flood-note']=()=>{if(!F.inv){F.inv='pending';postDraw.push(async()=>{const co
 A.sendflood=async()=>{if(!needVerified())return;let m=me();if(!(Number(m.floor)>0)){const fl=num('floor');if(!fl){toast('Укажите этаж');return}await W(()=>zdoc('members',C.uid).update({floor:fl}));await until(()=>Number(me()?.floor)>0);m=me()}
   const tg=floodTargets(m);const where=F.where||'С потолка',room=F.room||'Ванная';
   const ref=await W(()=>col('floods').add({from:C.uid,apt:m.apt,floor:m.floor,entrance:m.entrance,house:m.house||'',where,room,to:tg.map(x=>x.id),replies:{},status:'sent',at:now()}),tg.length?'Соседи сверху получили сообщение':null);if(!ref)return;
-  if(!tg.length){const nums=D.osireq.map(r=>Number(r.num)||0);const n=String((nums.length?Math.max(...nums):400)+1).padStart(4,'0');
-    await W(()=>col('osireq').add({num:n,cat:'Протечка',title:`${where}, ${room.toLowerCase()}, кв. ${m.apt}, ${m.floor} этаж`,where:'Моя квартира',text:'Соседа сверху нет в приложении.',photos:[],by:C.uid,house:m.house||'',entrance:m.entrance,apt:m.apt,joiners:[],status:'new',timeline:[],at:now()}),'Заявка отправлена в ОСИ');
+  if(!tg.length){await kCreateReq({place:'apt',cat:'leak',text:`${where}, ${room.toLowerCase()}, кв. ${m.apt}, ${m.floor} этаж. Соседа сверху нет в приложении.`});toast('Обращение отправлено диспетчеру');
     go('flood-note',{},{replace:1});return}
   go('flood-view',{id:ref.id},{replace:1})};
 A.floodreply=async el=>{const f=(D.floods||[]).find(x=>x.id===el.dataset.id);const k=el.dataset.v;
