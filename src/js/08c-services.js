@@ -12,7 +12,7 @@ const myPlate=()=>(me()?.platesShow||[])[0]||'';
 const placeChips=()=>{const z=zk();return [...Array.from({length:z?.entrances||1},(_,i)=>[`У ${i+1} подъезда`,`У ${i+1} подъезда`]),['Гостевая парковка','Гостевая'],['Паркинг','Паркинг'],['У шлагбаума','У шлагбаума']]};
 
 /* ---------- Служебный вход: охрана и поставщик ---------- */
-S['ob-staff']=()=>SCRN({nav:NAVB(),body:`<h1 class="h1">Служебный вход</h1><p class="sub">Для охраны и поставщиков ЖК «${esc(zk()?.name)}». Код выдаёт председатель ОСИ или модератор Тредо.</p>
+S['ob-staff']=()=>SCRN({nav:NAVB(),body:`<h1 class="h1">Служебный вход</h1><p class="sub">Для сотрудников КСК, охраны и поставщиков ЖК «${esc(zk()?.name)}». Код выдаёт председатель ОСИ или модератор Тредо.</p>
   ${LB('Как вас зовут')}${FIN('sname','Имя или название компании',{max:40})}${LB('Служебный код')}<div class="codein ${F.serr?'err':''}"><input data-f="scode" inputmode="numeric" maxlength="8" value="${esc(F.scode||'')}" placeholder="••••••••"></div>
   ${F.serr?`<div class="errt">${I('alert',15)}<span>${esc(F.serr)}</span></div>`:''}`,foot:BTN('Войти','p',ACT('staffjoin'))});
 A.staffjoin=async()=>{const code=fv('scode').replace(/\D/g,'');const name=fv('sname');if(!name){toast('Укажите имя');return}

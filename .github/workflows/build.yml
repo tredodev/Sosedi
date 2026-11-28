@@ -1,0 +1,69 @@
+# Сборка приложения, скачиваемый архив, релизы по тегам v* и публикация прототипа (PWA) на GitHub Pages.
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Сборка приложения
+        run: |
+          node build.mjs
+          cp capabilities.json dist/
+      - name: Устанавливаемый прототип
+        run: |
+          mkdir -p dist/prototype
+          cp prototype/index.html dist/prototype/index.html
+          cp -r pwa/. dist/prototype/
+          sed -i "s/__BUILD__/${GITHUB_SHA::7}/" dist/prototype/sw.js
+      - name: Сайт для Pages
+        run: |
+          mkdir -p public/app
+          cp -r dist/prototype/. public/
+          cp dist/index.html public/app/index.html
+          mkdir -p public/ksk public/resident public/all
+          cp dist/prototype-ksk.html public/ksk/index.html
+          cp dist/prototype-resident.html public/resident/index.html
+          cp dist/prototype-app.html public/all/index.html
+      - name: Архив сборки
+        run: cd dist && zip -qr ../sosedi-build.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sosedi-build
+          path: dist/
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: public
+      - name: Релиз
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Соседи ${{ github.ref_name }}
+          body: "Сборка Соседей. index.html — рабочая версия для публикации артефактом claude.ai (возможности в capabilities.json). Папка prototype — прототип, который устанавливается на телефон."
+          files: sosedi-build.zip
+
+  pages:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
