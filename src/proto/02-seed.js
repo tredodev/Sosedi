@@ -9,7 +9,7 @@ const per=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()
 const day=d=>{const x=new Date(d);return per(d)+'-'+String(x.getDate()).padStart(2,'0')};
 const P1=per(t-32*Dy),P2=per(t);
 put('zk/demo',{name:'Тестовый',cityId:'almaty',city:'Алматы',address:'демо-ЖК для прототипа',houses:['1','2','3'],entrances:3,aptsPerEntrance:60,threshold:30,status:'active',codes:{},zones:[],
-  dispPhone:'+7 (727) 000-00-00',payInfo:'Получатель: КСК «Тестовый»\nБИН: [БИН]\nIBAN: [IBAN]\nБанк: [БАНК]',expThreshold:100000,
+  dispPhone:'+7 (727) 000-00-00',payInfo:'Получатель: КСК «Тестовый»\nБИН: [БИН]\nIBAN: [IBAN]\nБанк: [БАНК]',expThreshold:100000,payMode:'demo',expressOn:true,expressPrice:3000,expressHours:3,expressReact:30,
   prices:[{t:'Замена подводки смесителя',price:6000,warranty:'6 месяцев'},{t:'Замена сифона',price:4500,warranty:'6 месяцев'},{t:'Регулировка окна',price:5000,warranty:'3 месяца'}],sla:{},staff:{},directory:[{t:'Аварийная служба КСК',phone:'+7 (727) 000-00-00',note:'круглосуточно'},{t:'Лифтовая служба',phone:'+7 (727) 000-00-01'}]});
 const mem=(id,o)=>put(Z+'members/'+id,{plates:[],platesShow:[],notifyCar:true,joinedAt:t-60*Dy,verified:true,role:'resident',...o});
 mem('u_res',{name:'Камила',house:'2',entrance:1,floor:5,apt:'34',area:68,owner:true,voter:true});
@@ -86,6 +86,12 @@ put(Z+'props/pr1',{by:'u_nb',title:'Освещение у 2 подъезда',te
 put(Z+'props/pr2',{by:'u_res',title:'Камеры в лифтах',text:'После ремонта лифта хочется понимать, кто портит кнопки.',support:['u_res','u_n2'],status:'open',at:t-3*Dy});
 put(Z+'props/pr3',{by:'u_n3',title:'Велопарковка у 1 подъезда',text:'Велосипеды стоят в холле.',support:['u_n3','u_nb','u_res'],status:'answered',answer:'Согласуем место с советом дома, ответим до конца месяца.',estimate:150000,answeredAt:t-Dy,at:t-6*Dy});
 put(Z+'execs/e1',{title:'Освещение у 2 подъезда',owner:'Айгуль, председатель',budget:500000,spent:250000,dueBy:t+20*Dy,dueOrig:t+20*Dy,protocol:'a_proto',stages:[{t:'Договор с подрядчиком',st:'done'},{t:'Монтаж светильников',st:'work'},{t:'Приёмка советом дома',st:'wait'}],status:'work',at:t-30*Dy});
+rq('r14',{num:'4538',by:'u_nb',apt:'38',entrance:2,floor:6,place:'apt',cat:'door',text:'Не закрывается входная дверь квартиры, сломан замок',status:'work',resp:'apt',respNote:'Замок входной двери квартиры',
+  reactBy:t-5*H,dueOrig:t+2*Dy,dueBy:t-H,acceptedAt:t-5*H,at:t-5.5*H,express:true,expressAt:t-4*H,expressPay:'pay1',expressSum:3000,expressPending:false,expressDue:t-H,
+  events:[ev('Обращение отправлено',t-5.5*H,'u_nb'),ev('Оформлена срочная обработка вне очереди: мастер до '+new Date(t-H).toTimeString().slice(0,5),t-4*H,'u_nb'),ev('Назначен исполнитель: Болат, сантехник',t-3.5*H)]});
+wo('w8',{num:'207',kind:'req',ref:'r14',title:'Сломан замок входной двери',assignee:'u_staff',assigneeName:'Болат, сантехник',dueBy:t-H,entrance:2,apt:'38',place:'apt'});
+put(Z+'payments/pay1',{by:'u_nb',kind:'express',ref:'r14',key:'2-38',house:'2',apt:'38',sum:3000,method:'kaspi',status:'paid',paidAt:t-4*H,at:t-4*H});
+put(Z+'payments/pay2',{by:'u_n2',kind:'charges',ref:null,key:'2-41',house:'2',apt:'41',sum:18500,method:'transfer',status:'pending',code:'K7Q2PX',photo:'a_rcpt',at:t-6*H});
 put('data/users/u_osi/me',{zk:'demo',ntf:{},nseen:0,staffCodes:{demo_staff:'12345678',demo_disp:'23456789',demo_acc:'34567890'}});
 window.__protoPersist();};
 window.__protoSeed();

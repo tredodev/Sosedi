@@ -43,9 +43,9 @@ const C={db:null,user:null,assets:null,dl:null,sample:null,uid:null,admin:false,
 const D={zks:[],waitlist:[],settings:{},me:null,profile:null,loaded:{},err:null,toasts:[],
   members:[],posts:[],comments:[],outages:[],masters:[],reviews:[],jobs:[],alerts:[],osireq:[],news:[],ballots:[],bookings:[],
   groupbuys:[],tasks:[],biz:[],parking:[],crowd:[],leads:[],offers:[],orders:[],fees:[],invites:[],shop:[],passes:[],events:[],msgs:[],
-  votes:[],ovotes:[],acks:[],floods:[],claims:[],carhelp:[],spots:[],gatereq:[],suppliers:[],coop:[],reqs:[],incidents:[],wos:[],upsell:[],charges:[],bank:[],receipts:[],disputes:[],dunning:[],expenses:[],props:[],execs:[]};
+  votes:[],ovotes:[],acks:[],floods:[],claims:[],carhelp:[],spots:[],gatereq:[],suppliers:[],coop:[],reqs:[],incidents:[],wos:[],upsell:[],charges:[],bank:[],receipts:[],disputes:[],dunning:[],expenses:[],props:[],execs:[],payments:[]};
 const BLOBS={}; // фото, выбранные в этой сессии: для заполнения объявления по фото
-const ZK_COLS=['members','posts','comments','outages','masters','reviews','jobs','alerts','osireq','news','ballots','bookings','groupbuys','tasks','biz','parking','crowd','leads','offers','orders','fees','invites','shop','passes','events','floods','claims','carhelp','spots','gatereq','suppliers','coop','reqs','incidents','wos','upsell','charges','bank','receipts','disputes','dunning','expenses','props','execs'];
+const ZK_COLS=['members','posts','comments','outages','masters','reviews','jobs','alerts','osireq','news','ballots','bookings','groupbuys','tasks','biz','parking','crowd','leads','offers','orders','fees','invites','shop','passes','events','floods','claims','carhelp','spots','gatereq','suppliers','coop','reqs','incidents','wos','upsell','charges','bank','receipts','disputes','dunning','expenses','props','execs','payments'];
 const SUBS={};
 let ZID=null;
 const Z=()=>ZID;
@@ -128,8 +128,8 @@ const NAVB=(t='',o={})=>`<div class="nav ${o.l?'l':''}">${o.noback?'<span></span
 const TABB=a=>{const T=[['home','Главная','home'],['plusc','Создать','create'],['chats','Сообщения','chats'],['user','Аккаунт','me']];
   const un=unreadTotal();return `<nav class="tabbar">${T.map(([ic,l,g],i)=>`<button class="${i===a?'on':''}" data-act="tab" data-v="${g}" aria-label="${l}" style="position:relative">${I(ic,26,1.7)}${g==='chats'&&un?`<i class="dotr" style="top:-2px;right:calc(50% - 16px)"></i>`:''}<span>${l}</span></button>`).join('')}</nav>`};
 const SCRN=o=>`<div class="scr ${o.cls||''}">${o.nav||''}<div class="body ${o.bcls||''}">${o.body}</div>${o.foot?`<div class="foot">${o.foot}</div>`:''}${o.tab!==undefined?TABB(o.tab):''}</div>`;
-const FIN=(f,ph='',o={})=>`<input class="inp ${o.cls||''}" data-f="${f}" value="${esc(F[f]??o.v??'')}" placeholder="${esc(ph)}" ${o.type?`type="${o.type}"`:''} ${o.mode?`inputmode="${o.mode}"`:''} ${o.max?`maxlength="${o.max}"`:''} ${o.live?'data-live="1"':''} autocomplete="off">`;
-const FTA=(f,ph='',o={})=>`<textarea class="inp" data-f="${f}" placeholder="${esc(ph)}" ${o.max?`maxlength="${o.max}"`:''} ${o.live?'data-live="1"':''}>${esc(F[f]??o.v??'')}</textarea>`;
+const FIN=(f,ph='',o={})=>(F[f]===undefined&&o.v!=null&&o.v!==''&&(F[f]=String(o.v)),`<input class="inp ${o.cls||''}" data-f="${f}" value="${esc(F[f]??o.v??'')}" placeholder="${esc(ph)}" ${o.type?`type="${o.type}"`:''} ${o.mode?`inputmode="${o.mode}"`:''} ${o.max?`maxlength="${o.max}"`:''} ${o.live?'data-live="1"':''} autocomplete="off">`);
+const FTA=(f,ph='',o={})=>(F[f]===undefined&&o.v!=null&&o.v!==''&&(F[f]=String(o.v)),`<textarea class="inp" data-f="${f}" placeholder="${esc(ph)}" ${o.max?`maxlength="${o.max}"`:''} ${o.live?'data-live="1"':''}>${esc(F[f]??o.v??'')}</textarea>`);
 const FSEL=(f,opts,o={})=>`<select class="inp" data-f="${f}" data-live="1">${opts.map(([v,l])=>`<option value="${esc(v)}" ${String(F[f]??o.v??'')===String(v)?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
 const PICK=(f,opts,o={})=>`<div class="chips${o.scroll?' scroll':''}">${opts.map(([v,l])=>{const on=o.multi?(F[f]||[]).includes(v):String(F[f]??o.def)===String(v);
   return `<button class="chip${on?' on':''}" ${ACT(o.multi?'tog':'pick',{f,v})} aria-pressed="${on}">${esc(l)}</button>`}).join('')}</div>`;

@@ -44,6 +44,7 @@ S['req-new']=p=>{const m=me();if(!F.place)F.place=p.v||'entrance';if(!F.kc)F.kc=
     <div class="mt">${reqsOf(C.uid).some(r=>r.incident===i.id)?`<span class="xs g b">Вы уже подписаны</span>`:BTN('У меня то же, следить за ходом работ','wm sm',ACT('kmetoo',{id:i.id}))}</div></div>`).join('')}
   ${LB(incs.length?'Или опишите новую проблему':'Опишите проблему')}${FTA('ktext','Например: лифт застрял между 5 и 6 этажом',{max:800})}
   <div class="thumbs mt2">${(F.photos||[]).map((id,i)=>`<div class="thumb" style="background-image:url('${blob(id)}')"><button ${ACT('rmphoto',{v:i})} aria-label="Убрать фото">${I('close',12)}</button></div>`).join('')}${C.assets?`<button class="addph" ${ACT('addphotos')} aria-label="Добавить фото">${I('camera',20)}</button>`:''}</div>
+  ${kExpressNewHint()}
   ${F.place==='apt'?`<p class="xs mut mt2">Если причина внутри квартиры, диспетчер скажет об этом и при желании предложит платную работу. Отказ не повлияет на обращение.</p>`:''}`,
   foot:BTN('Отправить обращение','p',ACT('kreqsend'))})};
 function kReqBody(m,o){const c=kcat(o.cat);const t=now();
@@ -54,7 +55,7 @@ async function kCreateReq(o){const m=me()||{};return W(()=>col('reqs').add(kReqB
 A.kreqsend=async()=>{if(!needVerified())return;const text=fv('ktext');if(!text){toast('Опишите проблему');return}
   const o={place:F.place||'entrance',cat:F.kc||'other',text,photos:F.photos||[]};
   if(navigator.onLine===false){kDraftSet(o);toast('Нет сети. Черновик сохранён, отправим, когда сеть появится');return}
-  const ref=await kCreateReq(o);if(ref){F={};toast('Обращение отправлено. Ответим до '+hm(hoursFrom(now(),kcat(o.cat).react)));go('kreq',{id:ref.id},{replace:1})}};
+  const ex=!!F.kexp&&xcfg().on&&o.place==='apt'&&!kcat(o.cat).emerg;const ref=await kCreateReq(o);if(ref){F={};toast('Обращение отправлено. Ответим до '+hm(hoursFrom(now(),kcat(o.cat).react)));go('kreq',{id:ref.id},{replace:1});if(ex){await until(()=>kRq(ref.id));go('kcheckout',{v:'express',id:ref.id})}}};
 A.kmetoo=async el=>{if(!needVerified())return;const i=incOf(el.dataset.id);
   const ref=await kCreateReq({place:i.place,cat:i.cat,text:'У меня то же: '+i.title,incident:i.id});if(ref){F={};toast('Вы подписаны на обновления инцидента');go('kinc',{id:i.id},{replace:1})}};
 /* черновик без сети */
@@ -78,6 +79,7 @@ S['kreq']=p=>{const r=kItems('reqs').find(x=>x.id===p.id);if(!r)return SCRN({nav
   ${(r.photos||[]).length?`<div class="thumbs mt2">${r.photos.map(id=>`<div class="thumb" style="background-image:url('${blob(id)}')"></div>`).join('')}</div>`:''}
   ${inc?`<button class="card wa mt wfull" ${GO('kinc',{id:inc.id})} style="text-align:left"><b class="s">Общая проблема дома: ${esc(inc.title)}</b><span class="xs mut" style="display:block">Инцидент №${esc(inc.num)} · следующее обновление ${inc.nextUpdate?hm(inc.nextUpdate):'—'}</span></button>`:''}
   <div class="card f mt">${RW('Срок решения',`<b>${dmy(r.dueBy)}, ${hm(r.dueBy)}</b>`)}${resch?`<p class="xs mt2"><s class="mut">${dmy(resch.from)}</s> → ${dmy(resch.to)} · ${esc(resch.reason)}</p>`:''}${r.resp?RW('Ответственность',r.resp==='common'?'общее имущество':'работа внутри квартиры'):''}</div>
+  ${kExpressOffer(r)}
   ${s==='access'?`<div class="card wa mt"><b class="s">Мастеру нужен доступ в квартиру</b><p class="xs mt2">Выберите удобное время.</p><div class="chips mt2">${kSlots().map(sl=>`<button class="chip${r.accessSlot===sl?' on':''}" ${ACT('kaccess',{id:r.id,v:sl})}>${esc(sl)}</button>`).join('')}</div></div>`:''}
   ${up.map(u=>`<button class="card mt wfull" ${GO('kup',{id:u.id})} style="text-align:left;border:1.5px solid var(--primary)"><span class="xs g b">${u.status==='sent'?'Предложение по желанию':u.status==='accepted'?'Платная работа согласована':u.status==='declined'?'Вы отказались от платной работы':'Платная работа выполнена'}</span><b class="s" style="display:block">${esc(u.title)} · ${money(u.price)}</b></button>`).join('')}
   ${LB('История')}${(r.events||[]).map(e=>`<div class="flex top-a mt2"><span class="xs mut" style="min-width:86px">${dmy(e.at)}, ${hm(e.at)}</span><span class="s">${esc(e.t)}</span></div>`).join('')}
@@ -122,7 +124,7 @@ S['kup']=p=>{const u=kItems('upsell').find(x=>x.id===p.id);if(!u)return SCRN({na
     ${x.status==='proposed'?`<div class="two mt2">${BTN('Не нужно','o sm',ACT('kupx',{id:u.id,i,v:'declined'}))}${BTN('Согласен','p sm',ACT('kupx',{id:u.id,i,v:'accepted'}))}</div>`:`<p class="xs b mt2">${x.status==='accepted'?'Вы согласились':'Вы отказались'}</p>`}</div>`).join('')}
   <div class="card m mt">${I('check',16)} <span class="xs">Отказ не меняет срок и статус вашего обращения.</span></div>
   ${u.status==='done'?`<div class="card f mt"><b class="s">Работа выполнена</b><div class="actions mt2">${u.accepted?`<span class="xs g b">Вы приняли работу</span>`:`${BTN('Принять работу','p sm',ACT('kupaccept',{id:u.id}))}${BTN('Есть замечания','o sm',GO('req-new',{v:'apt'}))}`}</div></div>`:''}`,
-  foot:u.status==='sent'?`<div class="two">${BTN('Не нужно','o',ACT('kupans',{id:u.id,v:'declined'}))}${BTN('Согласен','p',ACT('kupans',{id:u.id,v:'accepted'}))}</div>`:u.status==='accepted'?BTN('Отменить заказ','g',ACT('kupans',{id:u.id,v:'cancelled'})):''})};
+  foot:u.status==='sent'?`<div class="two">${BTN('Не нужно','o',ACT('kupans',{id:u.id,v:'declined'}))}${BTN('Согласен','p',ACT('kupans',{id:u.id,v:'accepted'}))}</div>`:u.status==='accepted'?(u.paid==='paid'?`<p class="xs g b center" style="margin-bottom:8px">Оплачено в приложении</p>`:u.paid==='pending'?`<p class="xs w b center" style="margin-bottom:8px">Оплата проверяется</p>`:BTN('Оплатить сейчас','p',GO('kcheckout',{v:'upsell',id:u.id})))+BTN('Отменить заказ','g',ACT('kupans',{id:u.id,v:'cancelled'})):''})};
 A.kupans=async el=>{const u=kItems('upsell').find(x=>x.id===el.dataset.id);const v=el.dataset.v;const r=kItems('reqs').find(x=>x.id===u.req);
   if(v==='cancelled'&&!confirm('Отменить платную работу?'))return;
   const slot=F.uslot||(u.slots||[])[0]||'';
@@ -151,7 +153,7 @@ S['kacct']=()=>{const m=me();if(!hasAcct())return SCRN({nav:NAVB('Лицевой
    ${rc.filter(x=>x.status!=='accepted').map(x=>RW(`Квитанция ${fmtD(x.date)} · <b class="${x.status==='review'?'w':'bad'}">${x.status==='review'?'на проверке':'отклонена: '+esc(x.reason||'')}</b>`,money(x.sum))).join('')}</div>`:'<p class="s mut">Оплат пока нет.</p>'}
   ${ds.length?`${LB('Мои споры по начислениям')}${ds.map(d=>`<div class="card f mt2"><b class="s">${esc(d.item)} · ${fmtD(d.period)}</b><p class="xs mt2">${esc(d.text)}</p>${d.status==='answered'?`<p class="s mt2"><b>Ответ:</b> ${esc(d.answer)}${d.corr?' · корректировка '+money(d.corr):''}</p>`:'<p class="xs w b mt2">ждёт ответа бухгалтера</p>'}</div>`).join('')}`:''}
   <button class="link s mt" ${GO('kdisp',{v:per||''})}>Не согласен с начислением</button>`}`,
-  foot:`<div class="two">${BTN('Приложить квитанцию','o',GO('krcpt'))}${BTN('Реквизиты','p',ACT('ksheet',{v:'kpay'}))}</div>`})};
+  foot:kAcctFoot()})};
 A.ksheet=el=>{NAVS.sheet={k:el.dataset.v};R()};
 SHEETS.kpay=()=>{const t=zk()?.payInfo||'';const m=me();const note=`Лицевой счёт: ${m?.house?'дом '+m.house+', ':''}кв. ${m?.apt}`;
   return `<div class="h3">Реквизиты для оплаты</div>${t?`<div class="card f mt" style="white-space:pre-wrap;font-size:14px">${esc(t)}</div><p class="s mt2">В назначении платежа укажите: <b>${esc(note)}</b></p><div class="mt">${BTN('Скопировать реквизиты','p',ACT('copytxt',{t:t+'\n'+note}),'copy')}</div>`:`<p class="s mut mt">КСК ещё не указал реквизиты. Спросите у председателя.</p>`}`};
